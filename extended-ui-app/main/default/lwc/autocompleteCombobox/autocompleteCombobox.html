@@ -49,7 +49,7 @@
           <ul class="slds-listbox slds-listbox_vertical" role="presentation">
             <li role="presentation" class="slds-listbox__item">
               <div
-                class="slds-media slds-listbox__option slds-listbox__option_entity slds-listbox__option_term"
+                class="slds-media slds-media_center slds-listbox__option slds-listbox__option_entity slds-listbox__option_term"
                 role="option"
               >
                 <span class="slds-media__figure slds-listbox__option-icon">
@@ -119,12 +119,12 @@
                     ></lightning-icon>
                   </span>
                   <span lwc:if={result.meta} class="slds-media__body">
-                    <span class="slds-listbox__option-text slds-listbox__option-text_entity"
+                    <span class="slds-listbox__option-text_entity"
                       ><lightning-formatted-rich-text
                         value={result.label_matched}
                       ></lightning-formatted-rich-text>
                     </span>
-                    <span class="slds-listbox__option-meta slds-listbox__option-meta_entity"
+                    <span class="slds-listbox__option-meta"
                       ><lightning-formatted-rich-text
                         value={result.meta_matched}
                       ></lightning-formatted-rich-text>

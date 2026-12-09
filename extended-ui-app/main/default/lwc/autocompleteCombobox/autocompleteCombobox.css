@@ -17,13 +17,9 @@ div.slds-input {
   pointer-events: initial;
 }
 
-.slds-listbox__option_term {
-  align-items: center;
-}
-
 .slds-listbox__option_term .slds-input__icon-group_right .slds-input__spinner {
   left: auto;
-  right: var(--lwc-spacingXXSmall, 0.25rem);
+  right: var(--slds-g-spacing-1, 0.25rem);
 }
 
 .slds-listbox__option_term:hover {
