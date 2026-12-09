@@ -19,7 +19,14 @@
           class="slds-combobox__form-element slds-input-has-icon slds-input-has-icon_right"
           role="none"
         >
-          <div class={comboboxClass} id="combobox" onclick={handleComboboxFocus}>
+          <div
+            class={comboboxClass}
+            id="combobox"
+            lwc:ref="trigger"
+            onclick={handleComboboxFocus}
+            onkeydown={handleComboboxKeyDown}
+            tabindex={triggerTabIndex}
+          >
             <span lwc:if={empty} class="slds-text-color_weak"> {placeholder} </span>
             <div lwc:else class="slds-media">
               <span class="slds-media__body">
@@ -61,6 +68,7 @@
                     role="none"
                   >
                     <input
+                      aria-activedescendant={activeOptionId}
                       autocomplete="off"
                       class="slds-input"
                       name={name}
@@ -107,6 +115,7 @@
                   aria-selected={result.selected}
                   class={result.containerClass}
                   data-value={result.value}
+                  id={result.id}
                   role="option"
                   onmousedown={handleOptionClick}
                 >

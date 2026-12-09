@@ -14,6 +14,7 @@ export default class AutocompleteCombobox extends LightningElement {
   @api required = false;
   @api variant = "standard";
 
+  activeValue;
   expanded = false;
   focused = false;
   loading = false;
@@ -29,6 +30,10 @@ export default class AutocompleteCombobox extends LightningElement {
 
   get active() {
     return !(this.disabled || this.readOnly);
+  }
+
+  get activeOptionId() {
+    return this.items.find((item) => item.active)?.id;
   }
 
   get comboboxClass() {
@@ -70,7 +75,16 @@ export default class AutocompleteCombobox extends LightningElement {
       }
 
       group = result.group;
-      items.push({ ...result, key: result.value });
+
+      const active = result.value === this.activeValue;
+
+      items.push({
+        ...result,
+        active,
+        containerClass: result.containerClass + (active ? " slds-has-focus" : ""),
+        id: `option-${items.length}`,
+        key: result.value
+      });
     });
 
     return items;
@@ -107,6 +121,14 @@ export default class AutocompleteCombobox extends LightningElement {
     this.selectValue(this._value);
   }
 
+  get selectableValues() {
+    return this.results.filter((result) => !result.disabled).map((result) => result.value);
+  }
+
+  get triggerTabIndex() {
+    return this.active ? "0" : undefined;
+  }
+
   @api get validity() {
     const state = {
       customError:
@@ -134,6 +156,18 @@ export default class AutocompleteCombobox extends LightningElement {
   @api clearCache() {
     this.currentTerm = undefined;
     this.results = [];
+  }
+
+  choose(value) {
+    if (value !== this.value) {
+      this.selectValue(value);
+      this.fireValueChange(value);
+    }
+  }
+
+  close() {
+    this.expanded = false;
+    this.refs.trigger.focus();
   }
 
   connectedCallback() {
@@ -164,16 +198,22 @@ export default class AutocompleteCombobox extends LightningElement {
       return;
     }
 
-    this.expanded = true;
-    this.focused = true;
+    this.open();
+  }
 
-    if (this.minimum > 0) {
-      this.results = [];
-
+  handleComboboxKeyDown(event) {
+    if (!this.active) {
       return;
     }
 
-    this.lookup("");
+    if (["ArrowDown", "Enter", " "].includes(event.key)) {
+      event.preventDefault();
+      this.open();
+    } else if (["Backspace", "Delete"].includes(event.key) && !this.empty) {
+      event.preventDefault();
+      this.selectValue("");
+      this.fireValueChange("");
+    }
   }
 
   handleInputBlur() {
@@ -190,8 +230,15 @@ export default class AutocompleteCombobox extends LightningElement {
   }
 
   handleInputKeyDown(event) {
-    if (event.key === "Escape") {
-      event.target.blur();
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      this.moveActive(event.key === "ArrowDown" ? 1 : -1);
+    } else if (event.key === "Escape") {
+      this.close();
+    } else if (event.key === "Enter" && this.activeValue !== undefined) {
+      event.preventDefault();
+      this.choose(this.activeValue);
+      this.close();
     } else if (event.key === "Enter") {
       this.lookup(event.target.value, true);
     }
@@ -212,12 +259,7 @@ export default class AutocompleteCombobox extends LightningElement {
 
     event.stopPropagation();
 
-    const value = event.currentTarget.dataset.value;
-
-    if (value !== this.value) {
-      this.selectValue(value);
-      this.fireValueChange(value);
-    }
+    this.choose(event.currentTarget.dataset.value);
   }
 
   lookup(term, force = false) {
@@ -284,6 +326,7 @@ export default class AutocompleteCombobox extends LightningElement {
               }
 
               this.results = dressed;
+              this.activeValue = undefined;
               this.expanded = true;
 
               this.lookupTimeout = null;
@@ -296,6 +339,34 @@ export default class AutocompleteCombobox extends LightningElement {
     }, this.delay);
   }
 
+  moveActive(step) {
+    const values = this.selectableValues;
+
+    if (values.length === 0) {
+      return;
+    }
+
+    const index = values.indexOf(this.activeValue);
+    const next = index === -1 ? (step > 0 ? 0 : values.length - 1) : index + step;
+
+    this.activeValue = values[(next + values.length) % values.length];
+    this.scrollToActive = true;
+  }
+
+  open() {
+    this.activeValue = undefined;
+    this.expanded = true;
+    this.focused = true;
+
+    if (this.minimum > 0) {
+      this.results = [];
+
+      return;
+    }
+
+    this.lookup("");
+  }
+
   renderedCallback() {
     if (this.focused) {
       const input = this.template.querySelector(".slds-listbox__option_term input");
@@ -304,6 +375,11 @@ export default class AutocompleteCombobox extends LightningElement {
       input.focus();
 
       this.focused = false;
+    }
+
+    if (this.scrollToActive) {
+      this.template.querySelector(".slds-has-focus").scrollIntoView({ block: "nearest" });
+      this.scrollToActive = false;
     }
 
     if (this.hasRendered) {
