@@ -68,6 +68,53 @@ describe("c-autocomplete-combobox", () => {
     ]);
   });
 
+  it("looks up again when reopened after its options change", async () => {
+    const element = mount({ options: [{ label: "Active", value: "Active__c" }] });
+    element.addEventListener("lookup", (event) => event.detail.success(element.options));
+    const reopen = async () => {
+      element.shadowRoot.querySelector(".slds-combobox__input").click();
+      jest.runAllTimers();
+      await flush();
+    };
+
+    await reopen();
+    element.options = [{ label: "Name", value: "Name" }];
+    await reopen();
+
+    expect(items(element)).toEqual(["Name"]);
+  });
+
+  it("keeps showing a value that its new options do not offer", async () => {
+    const element = mount({ options: [{ label: "Active", value: "Active__c" }], value: "Gone__c" });
+
+    element.options = [{ label: "Name", value: "Name" }];
+    await flush();
+
+    expect(element.shadowRoot.querySelector(".slds-truncate").textContent.trim()).toBe("Gone__c");
+  });
+
+  it("looks up terms containing pattern characters", async () => {
+    const element = mount();
+    const options = [
+      { label: "Name (Name)", value: "Name" },
+      { label: "Phone", value: "Phone" }
+    ];
+    element.addEventListener("lookup", (event) =>
+      event.detail.success(options.filter((option) => option.label.includes(event.detail.term)))
+    );
+    element.shadowRoot.querySelector(".slds-combobox__input").click();
+    jest.runAllTimers();
+    await flush();
+
+    const input = element.shadowRoot.querySelector("input");
+    input.value = "(";
+    input.dispatchEvent(new CustomEvent("input"));
+    jest.runAllTimers();
+    await flush();
+
+    expect(items(element)).toEqual(["Name"]);
+  });
+
   it("does not select a group header", async () => {
     const element = mount();
     const change = jest.fn();

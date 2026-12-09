@@ -96,6 +96,7 @@ export default class AutocompleteCombobox extends LightningElement {
 
   set options(values) {
     this._options = values;
+    this.currentTerm = undefined;
 
     if (!Array.isArray(values) || this.empty) {
       this.selection = {};
@@ -103,9 +104,7 @@ export default class AutocompleteCombobox extends LightningElement {
       return;
     }
 
-    const selected = values.find((v) => v.value === this._value);
-
-    this.selection = selected ? selected : {};
+    this.selectValue(this._value);
   }
 
   @api get validity() {
@@ -242,7 +241,7 @@ export default class AutocompleteCombobox extends LightningElement {
 
     // eslint-disable-next-line @lwc/lwc/no-async-operation
     this.lookupTimeout = setTimeout(() => {
-      const re = new RegExp(`(${term})`, "gi");
+      const re = new RegExp(`(${term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi");
       const matcher = (value) => value.replace(re, "<mark>$1</mark>");
       const transformResult = ({ disabled, group, icon, meta, label, value }) => {
         return {
