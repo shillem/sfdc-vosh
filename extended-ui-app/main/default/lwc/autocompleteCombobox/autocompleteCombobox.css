@@ -1,3 +1,7 @@
+:host {
+  font-weight: var(--lwc-fontWeightRegular, 400);
+}
+
 div.slds-input {
   display: block;
   min-height: calc(1.875rem + (var(--lwc-borderWidthThin, 1px) * 2));
@@ -15,6 +19,16 @@ div.slds-input {
 .slds-input__icon.slds-input__icon_clickable {
   cursor: pointer;
   pointer-events: initial;
+}
+
+.slds-dropdown_fluid {
+  width: max-content;
+  min-width: 100%;
+  max-width: 30rem;
+  left: 0;
+  transform: none;
+  overflow-x: hidden;
+  scrollbar-gutter: stable;
 }
 
 .slds-listbox__option_term .slds-input__icon-group_right .slds-input__spinner {
