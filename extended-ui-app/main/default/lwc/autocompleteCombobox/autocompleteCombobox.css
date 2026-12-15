@@ -40,6 +40,11 @@ div.slds-input {
   background-color: initial;
 }
 
+.slds-listbox__option_term .slds-input {
+  --slds-c-input-color-background: initial;
+  --slds-c-input-text-color: initial;
+}
+
 .slds-listbox__option[aria-disabled="true"] {
   color: var(--lwc-colorTextDefault, rgb(8, 7, 7));
 }
