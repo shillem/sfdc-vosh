@@ -36,45 +36,45 @@ export const auraAction = (framework, request) => {
   });
 };
 
-export const extractErrorMessages = (error) => {
-  if (typeof error === "string") {
-    return [error];
-  }
+const messagesOf = (errors) => errors.map(({ message }) => message);
 
-  if (Array.isArray(error)) {
-    const sweep = (errors, acc) => {
-      Object.values(errors).forEach((entries) => {
-        entries.forEach(({ message }) => acc.push(message));
-      });
-    };
+const fieldMessagesOf = (fieldErrors) => Object.values(fieldErrors).flatMap(messagesOf);
 
-    return error.reduce((acc, { fieldErrors, message, pageErrors }) => {
-      if (fieldErrors) {
-        sweep(fieldErrors, acc);
+export const extractErrorMessages = (errors) =>
+  [errors]
+    .flat()
+    .filter(Boolean)
+    .flatMap((error) => {
+      if (typeof error === "string") {
+        return error;
       }
 
-      if (message) {
-        acc.push(message);
+      // Aura actions reject with the error bodies themselves, without the `body` wrapper LWC uses.
+      const body = error.body ?? error;
+
+      if (Array.isArray(body)) {
+        return messagesOf(body);
       }
 
-      if (pageErrors) {
-        sweep(pageErrors, acc);
+      if (body.pageErrors?.length) {
+        return messagesOf(body.pageErrors);
       }
 
-      return acc;
-    }, []);
-  }
+      if (body.fieldErrors && Object.keys(body.fieldErrors).length) {
+        return fieldMessagesOf(body.fieldErrors);
+      }
 
-  if (typeof error === "object") {
-    if (error.body && error.body.message) {
-      return [error.body.message];
-    } else if (error.message) {
-      return [error.message];
-    }
-  }
+      if (body.output?.errors?.length) {
+        return messagesOf(body.output.errors);
+      }
 
-  return error;
-};
+      if (body.output?.fieldErrors && Object.keys(body.output.fieldErrors).length) {
+        return fieldMessagesOf(body.output.fieldErrors);
+      }
+
+      return body.message ?? error.message ?? error.statusText;
+    })
+    .filter(Boolean);
 
 export const getUrlQueryParam = (name, url = document.location) => {
   return new URL(url).searchParams.get(name);
