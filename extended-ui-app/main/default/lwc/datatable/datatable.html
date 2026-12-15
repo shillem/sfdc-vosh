@@ -236,7 +236,12 @@
             icon-name="utility:spinner"
             size="x-small"
           ></lightning-icon>
-          <a lwc:else onclick={handleLoadMoreRows}>Load More</a>
+          <lightning-button
+            lwc:else
+            label="Load More"
+            variant="base"
+            onclick={handleLoadMoreRows}
+          ></lightning-button>
         </td>
       </tr>
     </tbody>

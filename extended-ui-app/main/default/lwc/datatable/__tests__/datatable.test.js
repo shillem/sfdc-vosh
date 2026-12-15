@@ -608,4 +608,20 @@ describe("c-datatable", () => {
 
     expect(element.shadowRoot.querySelector("tbody td[colspan]").getAttribute("colspan")).toBe("6");
   });
+
+  it("asks for more rows when Load More is pressed", async () => {
+    const element = await mount({
+      columns: [{ label: "Name", fieldName: "name" }],
+      loadMoreRows: true,
+      rows: [{ code: 1, name: "Acme" }]
+    });
+    const handler = jest.fn();
+    element.addEventListener("loadmorerows", handler);
+
+    Array.from(element.shadowRoot.querySelectorAll("tbody lightning-button"))
+      .find((button) => button.label === "Load More")
+      .click();
+
+    expect(handler).toHaveBeenCalledTimes(1);
+  });
 });
