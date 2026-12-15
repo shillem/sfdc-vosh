@@ -1,0 +1,244 @@
+<template>
+  <table class={tableClass}>
+    <thead>
+      <tr class="slds-line-height_reset">
+        <th
+          lwc:if={draggable}
+          class="slds-cell_action-mode slds-text-align_center"
+          style="width: 25px"
+        ></th>
+
+        <th lwc:if={hasEditableColumns} class="slds-cell_action-mode" style="width: 2rem">
+          <span class="slds-assistive-text">Errors</span>
+        </th>
+
+        <th
+          lwc:if={multiSelectable}
+          class="slds-cell_action-mode sh-cell_action-mode slds-text-align_right"
+          scope="col"
+        >
+          <span class="slds-assistive-text">Choose a row</span>
+          <lightning-input
+            checked={allSelected}
+            label="Select All"
+            onchange={handleRowCheckAll}
+            type="checkbox"
+            variant="label-hidden"
+          ></lightning-input>
+        </th>
+
+        <template for:each={cols} for:item="col">
+          <th key={col.key} class={col.classList.th} scope="col" style={col.style}>
+            <div class="slds-truncate" title={col.label}>
+              <span>{col.label}</span>
+              <lightning-icon
+                lwc:if={col.iconName}
+                icon-name={col.iconName}
+                size="x-small"
+                class="slds-m-left_x-small"
+              ></lightning-icon>
+            </div>
+          </th>
+        </template>
+
+        <th lwc:if={actions} style="width: 50px"></th>
+
+        <th lwc:if={hasDirtyRows} style="width: 5rem">
+          <span class="slds-assistive-text">Save or Cancel</span>
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      <template for:each={entries} for:item="e" for:index="index">
+        <tr
+          key={e.renderKey}
+          class="slds-hint-parent"
+          data-index={index}
+          draggable={draggable}
+          ondragstart={handleRowDragStart}
+          ondragover={handleRowDragOver}
+          ondrop={handleRowDragDrop}
+        >
+          <td lwc:if={draggable} class="slds-cell_action-mode slds-text-align_right">
+            <lightning-icon
+              alternative-text="Reorder"
+              icon-name="utility:drag_and_drop"
+              size="x-small"
+            ></lightning-icon>
+          </td>
+
+          <td lwc:if={hasEditableColumns} class="slds-cell_action-mode">
+            <lightning-helptext
+              lwc:if={e.error}
+              alternative-text="Error"
+              content={e.error}
+              icon-name="utility:error"
+              icon-variant="error"
+            ></lightning-helptext>
+          </td>
+
+          <td
+            lwc:if={multiSelectable}
+            class="slds-cell_action-mode sh-cell_action-mode slds-text-align_right"
+            role="gridcell"
+          >
+            <lightning-input
+              checked={e.checked}
+              label={e.key}
+              onchange={handleRowCheck}
+              type="checkbox"
+              variant="label-hidden"
+            ></lightning-input>
+          </td>
+
+          <template for:each={e.values} for:item="v">
+            <td key={v.key} class={v.tdClass} data-label={v.col.label}>
+              <div class={v.divClass} title={v.title}>
+                <c-autocomplete-combobox
+                  lwc:if={v.editableLookup}
+                  data-error-message={v.errorMessage}
+                  data-field-name={v.col.fieldName}
+                  delay="0"
+                  disabled={v.disabled}
+                  label={v.col.label}
+                  minimum="0"
+                  onchange={handleCellChange}
+                  onlookup={handleCellLookup}
+                  options={v.typeAttributes.options}
+                  value={v.value}
+                  variant="label-hidden"
+                ></c-autocomplete-combobox>
+                <lightning-combobox
+                  lwc:elseif={v.editablePicklist}
+                  data-error-message={v.errorMessage}
+                  data-field-name={v.col.fieldName}
+                  disabled={v.disabled}
+                  label={v.col.label}
+                  onchange={handleCellChange}
+                  options={v.typeAttributes.options}
+                  value={v.value}
+                  variant="label-hidden"
+                ></lightning-combobox>
+                <lightning-input
+                  lwc:elseif={v.editableCheckbox}
+                  checked={v.value}
+                  data-error-message={v.errorMessage}
+                  data-field-name={v.col.fieldName}
+                  disabled={v.disabled}
+                  label={v.col.label}
+                  onchange={handleCellChange}
+                  type="checkbox"
+                  variant="label-hidden"
+                ></lightning-input>
+                <lightning-input
+                  lwc:elseif={v.checkbox}
+                  checked={v.value}
+                  disabled
+                  label={v.col.label}
+                  type="checkbox"
+                  variant="label-hidden"
+                ></lightning-input>
+                <lightning-formatted-date-time
+                  lwc:elseif={v.date}
+                  day={v.typeAttributes.day}
+                  hour={v.typeAttributes.hour}
+                  minute={v.typeAttributes.minute}
+                  month={v.typeAttributes.month}
+                  value={v.value}
+                  year={v.typeAttributes.year}
+                ></lightning-formatted-date-time>
+                <lightning-formatted-email
+                  lwc:elseif={v.email}
+                  value={v.value}
+                ></lightning-formatted-email>
+                <lightning-icon
+                  lwc:elseif={v.icon}
+                  alternative-text={v.typeAttributes.title}
+                  data-action={v.typeAttributes.action}
+                  icon-name={v.typeAttributes.iconName}
+                  onmouseenter={handleRowAction}
+                  onmouseleave={handleRowAction}
+                  size={v.typeAttributes.size}
+                  src={v.typeAttributes.src}
+                  title={v.typeAttributes.title}
+                ></lightning-icon>
+                <lightning-formatted-number
+                  lwc:elseif={v.number}
+                  format-style={v.typeAttributes.formatStyle}
+                  value={v.value}
+                ></lightning-formatted-number>
+                <lightning-formatted-url
+                  lwc:elseif={v.url}
+                  label={v.value}
+                  target={v.typeAttributes.target}
+                  value={v.url}
+                ></lightning-formatted-url>
+                <lightning-formatted-rich-text
+                  lwc:elseif={v.html}
+                  value={v.value}
+                ></lightning-formatted-rich-text>
+                <lightning-formatted-text lwc:else value={v.value}></lightning-formatted-text>
+              </div>
+            </td>
+          </template>
+
+          <td lwc:if={actions} class="slds-cell_action-mode slds-text-align_right">
+            <lightning-button-menu
+              alternative-text="Actions"
+              disabled={e.busy}
+              icon-size="x-small"
+              menu-alignment="right"
+              onselect={handleRowAction}
+            >
+              <template for:each={e.actions} for:item="action">
+                <lightning-menu-item
+                  key={action.name}
+                  disabled={action.disabled}
+                  value={action.name}
+                  label={action.label}
+                ></lightning-menu-item>
+              </template>
+            </lightning-button-menu>
+          </td>
+
+          <td lwc:if={hasDirtyRows} class="slds-cell_action-mode">
+            <div lwc:if={e.dirty} class="slds-grid slds-grid_vertical-align-center">
+              <lightning-button-icon
+                alternative-text="Save"
+                data-control="save"
+                disabled={e.busy}
+                icon-class="slds-icon-text-success"
+                icon-name="utility:check"
+                onclick={handleRowSave}
+                size="small"
+                variant="border-filled"
+              ></lightning-button-icon>
+              <lightning-button-icon
+                alternative-text="Cancel"
+                class="slds-m-left_xx-small"
+                data-control="cancel"
+                disabled={e.busy}
+                icon-class="slds-icon-text-error"
+                icon-name="utility:close"
+                onclick={handleRowCancel}
+                size="small"
+                variant="border-filled"
+              ></lightning-button-icon>
+            </div>
+          </td>
+        </tr>
+      </template>
+
+      <tr lwc:if={loadMoreRows}>
+        <td colspan={colSize} class="slds-text-align_center">
+          <lightning-icon
+            lwc:if={isLoading}
+            icon-name="utility:spinner"
+            size="x-small"
+          ></lightning-icon>
+          <a lwc:else onclick={handleLoadMoreRows}>Load More</a>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</template>

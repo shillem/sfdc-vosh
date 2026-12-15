@@ -1,0 +1,11 @@
+lightning-icon.slds-icon-utility-drag-and-drop {
+  cursor: all-scroll;
+}
+
+table.draggable {
+  user-select: none;
+}
+
+.sh-cell_action-mode {
+  width: 3.25em;
+}
