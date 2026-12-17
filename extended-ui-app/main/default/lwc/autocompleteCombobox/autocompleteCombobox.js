@@ -268,6 +268,7 @@ export default class AutocompleteCombobox extends LightningElement {
     }
 
     this.currentTerm = term;
+    this.activeValue = undefined;
 
     if (term.length < this.minimum) {
       this.results = [];

@@ -180,6 +180,22 @@ describe("c-autocomplete-combobox", () => {
       expect(element.shadowRoot.activeElement).toBe(trigger(element));
     });
 
+    it("does not choose a highlighted option from the previous search", async () => {
+      const element = mountWithOptions();
+      const change = jest.fn();
+      element.addEventListener("change", change);
+
+      await press(trigger(element), "ArrowDown");
+      await press(input(element), "ArrowDown");
+      input(element).value = "N";
+      input(element).dispatchEvent(new CustomEvent("input"));
+      input(element).dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })
+      );
+
+      expect(change).not.toHaveBeenCalled();
+    });
+
     it("closes with Escape without choosing and returns focus", async () => {
       const element = mountWithOptions({ value: "Email" });
       const change = jest.fn();
